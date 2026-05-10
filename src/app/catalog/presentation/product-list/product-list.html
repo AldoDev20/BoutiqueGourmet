@@ -1,0 +1,144 @@
+<!-- Hero Section -->
+<section class="relative h-[614px] min-h-[400px] flex items-center justify-center overflow-hidden pt-20">
+  <div class="absolute inset-0 z-0">
+    <img class="w-full h-full object-cover opacity-60 scale-105" alt="Hero background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjwxsLdkMBxDDo18iITkxX1Cr9bSN7wmQTnXhcgbf8FM7_AIDCG7BOBZyvG4lGxC6dvt4MapLw5C0kXk1Rtpb2z_Y222Gy3ctIBSu7I20dLqd64KGwUNvFpsntATVaUjBetG-8Pu2XoH8IGZeQx4gtig8NTzW11ndhNsb47zMGwfMlH6vrw71h9fmJexcKr0pdcZZPrMi_tnKQecHoWXZWt1IEfbNXw15bU9ec_EqosKqu6ZXmxj8f769lZq9vzu_SPm9ZK_V34Nw"/>
+    <div class="absolute inset-0 bg-gradient-to-b from-surface/0 via-surface/40 to-surface"></div>
+  </div>
+  <div class="relative z-10 text-center px-margin-mobile max-w-4xl">
+    <h2 class="font-display-lg text-display-lg text-primary mb-4">{{translationService.t('hero.title')}}</h2>
+    <p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
+      {{translationService.t('hero.subtitle')}}
+    </p>
+  </div>
+</section>
+
+<!-- Main Content Cluster -->
+<main class="max-w-max-width mx-auto px-margin-mobile md:px-margin-desktop py-12 flex flex-col md:flex-row gap-gutter">
+  <!-- Filter Sidebar -->
+  <aside class="w-full md:w-64 flex-shrink-0 space-y-8">
+    <div class="glass-panel p-6 rounded-xl">
+      <h3 class="font-title-md text-title-md text-primary mb-6 flex items-center gap-2">
+        <span class="material-symbols-outlined">tune</span> {{translationService.t('filter.title')}}
+      </h3>
+      <div class="space-y-6">
+        <!-- Search Input -->
+        <div class="mb-6 pb-6 border-b border-outline-variant/20">
+          <p class="font-label-sm text-label-sm text-on-surface-variant uppercase mb-3">
+            {{translationService.currentLang() === 'es' ? 'Buscar Producto' : 'Search Product'}}
+          </p>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[20px] pointer-events-none">search</span>
+            <input type="text"
+                   [placeholder]="translationService.currentLang() === 'es' ? 'Nombre o descripción...' : 'Name or description...'"
+                   [value]="catalogService.searchTermSignal()"
+                   (input)="onSearchInput($event)"
+                   class="w-full pl-10 pr-10 py-2 bg-surface-container/50 border border-outline-variant/30 rounded-lg text-on-surface placeholder:text-on-surface-variant/50 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary font-body-md transition-all"/>
+            @if (catalogService.searchTermSignal()) {
+              <span (click)="clearSearch()" class="material-symbols-outlined absolute right-3 text-on-surface-variant text-[18px] cursor-pointer hover:text-error transition-colors">close</span>
+            }
+          </div>
+        </div>
+
+        <!-- Categories -->
+        <div>
+          <p class="font-label-sm text-label-sm text-on-surface-variant uppercase mb-3">{{translationService.t('filter.category')}}</p>
+          <div class="space-y-2">
+            @for (category of categories; track category.id) {
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input class="rounded border-outline-variant bg-transparent text-primary focus:ring-primary w-4 h-4" 
+                       type="checkbox"
+                       [checked]="catalogService.selectedCategoriesSignal().includes(category.key)"
+                       (change)="catalogService.toggleCategoryFilter(category.key)"/>
+                <span class="font-body-md text-body-md text-on-surface group-hover:text-primary transition-colors">
+                  {{translationService.t(category.translationKey)}}
+                </span>
+              </label>
+            }
+          </div>
+        </div>
+
+        <!-- Clear Filters Button -->
+        @if (catalogService.selectedCategoriesSignal().length > 0 || catalogService.searchTermSignal()) {
+          <button (click)="clearAllFilters()" 
+                  class="w-full mt-6 py-2 px-4 rounded-lg border border-primary/20 text-primary hover:bg-primary/5 text-label-sm font-label-sm transition-colors flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[16px]">filter_alt_off</span>
+            {{translationService.currentLang() === 'es' ? 'Limpiar Filtros' : 'Clear Filters'}}
+          </button>
+        }
+      </div>
+    </div>
+  </aside>
+
+  <!-- Product Grid -->
+  <div class="flex-grow">
+    <div class="flex flex-wrap gap-base md:gap-gutter">
+      @for (product of catalogService.filteredProducts(); track product.id) {
+        <div class="product-card group relative bg-surface-container rounded-xl overflow-hidden shadow-sm transition-all duration-500 hover:-translate-y-2 cursor-pointer w-full min-[540px]:w-[calc(50%-4px)] md:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] flex flex-col h-full" [routerLink]="['/catalog', product.id]">
+          <div class="relative aspect-[4/5] overflow-hidden flex-shrink-0">
+            <!-- Asumimos que product.images[0].url tiene la imagen principal -->
+            <img class="product-image w-full h-full object-cover transition-transform duration-700" [src]="product.images[0].url" [alt]="product.name"/>
+            
+            <div class="absolute top-4 left-4 flex gap-2">
+              <span class="bg-terracotta/20 text-tertiary-fixed-dim px-3 py-1 rounded-full text-label-sm font-label-sm backdrop-blur-md">
+                {{ (product.category.name.toLowerCase().includes('caf') || product.category.name.toLowerCase().includes('coff')) ? translationService.t('filter.category.coffee') : (product.category.name.toLowerCase().includes('choc') ? translationService.t('filter.category.chocolate') : translationService.t('filter.category.pisco')) }}
+              </span>
+            </div>
+            
+            @if (product.stock <= product.min_stock) {
+              <div class="absolute top-4 right-4">
+                <span class="bg-error/20 text-error px-3 py-1 rounded-full text-label-sm font-label-sm backdrop-blur-md border border-error/30">
+                  {{translationService.t('product.low_stock')}}
+                </span>
+              </div>
+            }
+          </div>
+          
+          <div class="p-4 sm:p-6 flex flex-col flex-grow justify-between">
+            <div class="mb-4">
+              <p class="text-on-surface-variant text-label-sm font-label-sm mb-1">{{product.sku}}</p>
+              <h4 class="font-headline-lg text-on-surface text-xl mb-2">{{product.name}}</h4>
+            </div>
+            
+            <div class="flex flex-col gap-3 min-[400px]:flex-row min-[400px]:justify-between min-[400px]:items-center">
+              <span class="text-primary font-title-md text-lg">S/ {{product.price | number:'1.2-2'}}</span>
+              <button (click)="$event.stopPropagation(); addToCart(product)" 
+                      [ngClass]="addedProductIds.has(product.id) ? 'bg-surface-variant text-primary border border-primary/30 scale-102' : 'bg-primary hover:bg-primary-fixed-dim text-on-primary border border-transparent'"
+                      class="font-label-sm text-label-sm py-2 px-4 rounded-lg transition-all duration-300 flex items-center gap-1.5 shadow-sm w-full min-[400px]:w-auto min-[400px]:min-w-[140px] justify-center">
+                @if (addedProductIds.has(product.id)) {
+                  <span class="material-symbols-outlined text-[16px] animate-scale-up">check_circle</span>
+                  <span class="animate-scale-up">{{translationService.currentLang() === 'es' ? 'Añadido' : 'Added'}}</span>
+                } @else {
+                  <span class="material-symbols-outlined text-[16px]">shopping_bag</span>
+                  <span>{{translationService.t('product.add_to_cart')}}</span>
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-span-full py-20 text-center flex flex-col items-center justify-center gap-4 animate-in fade-in duration-500">
+          <span class="material-symbols-outlined text-[64px] text-primary/30">search_off</span>
+          <h4 class="font-headline-lg text-2xl text-on-surface">
+            {{translationService.currentLang() === 'es' ? 'No se encontraron productos' : 'No products found'}}
+          </h4>
+          <p class="font-body-md text-on-surface-variant max-w-md mx-auto">
+            {{translationService.currentLang() === 'es' ? 'Intenta ajustar los filtros o el término de búsqueda para encontrar lo que buscas.' : 'Try adjusting your filters or search term to find what you are looking for.'}}
+          </p>
+          <button (click)="clearAllFilters()" class="mt-2 bg-primary hover:bg-primary-fixed-dim text-on-primary font-label-sm text-label-sm py-2 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 mx-auto">
+            <span class="material-symbols-outlined text-[18px]">restart_alt</span>
+            {{translationService.currentLang() === 'es' ? 'Restablecer Catálogo' : 'Reset Catalog'}}
+          </button>
+        </div>
+      }
+    </div>
+    
+    <!-- Pagination/Load More -->
+    <div class="mt-20 flex justify-center">
+      <button class="group flex items-center gap-4 text-on-surface-variant hover:text-primary transition-all duration-300">
+        <span class="h-px w-12 bg-outline-variant group-hover:w-20 group-hover:bg-primary transition-all"></span>
+        <span class="font-title-md text-title-md uppercase tracking-widest">{{translationService.t('product.load_more')}}</span>
+        <span class="h-px w-12 bg-outline-variant group-hover:w-20 group-hover:bg-primary transition-all"></span>
+      </button>
+    </div>
+  </div>
+</main>

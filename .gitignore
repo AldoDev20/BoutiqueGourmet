@@ -42,3 +42,7 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Reference and local documentation folders
+/docs
+/codigo-referencia-stich

@@ -1,0 +1,118 @@
+@if (customerService.currentCustomer(); as user) {
+  <main class="pt-32 pb-20 px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto animate-in fade-in duration-500">
+    <div class="flex flex-col md:flex-row gap-12 items-start">
+      
+      <!-- Sidebar Navigation -->
+      <aside class="w-full md:w-64 flex-shrink-0">
+        <div class="glass-panel p-6 rounded-2xl sticky top-32">
+          <div class="flex items-center gap-4 mb-8 pb-8 border-b border-outline-variant/20">
+            <div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center overflow-hidden font-display-lg text-title-md uppercase">
+              @if (user.pictureUrl) {
+                <img [src]="user.pictureUrl" [alt]="user.firstName" class="w-full h-full object-cover"/>
+              } @else {
+                {{user.firstName.charAt(0)}}{{user.lastName.charAt(0)}}
+              }
+            </div>
+            <div>
+              <h2 class="font-title-md text-on-surface">{{user.firstName}} {{user.lastName}}</h2>
+              <p class="font-label-sm text-on-surface-variant">{{translationService.t('profile.buyer')}}</p>
+            </div>
+          </div>
+          <nav class="space-y-2">
+            <a routerLink="/profile" class="flex items-center gap-3 p-3 rounded-lg bg-surface-variant text-primary font-title-md transition-colors">
+              <span class="material-symbols-outlined">person</span>
+              {{translationService.t('nav.profile')}}
+            </a>
+            <a routerLink="/profile" class="flex items-center gap-3 p-3 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors">
+              <span class="material-symbols-outlined">location_on</span>
+              {{translationService.t('checkout.shipping_info')}}
+            </a>
+            <a (click)="logout()" class="flex items-center gap-3 p-3 rounded-lg text-error hover:bg-error/10 transition-colors mt-8 cursor-pointer">
+              <span class="material-symbols-outlined">logout</span>
+              {{translationService.currentLang() === 'es' ? 'Cerrar Sesión' : 'Logout'}}
+            </a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Content Area -->
+      <div class="flex-grow space-y-12 w-full">
+        
+        <!-- Profile Information -->
+        <section class="glass-panel p-8 md:p-10 rounded-2xl">
+          <div class="flex justify-between items-center mb-8">
+            <h3 class="font-headline-lg text-headline-lg-mobile text-on-surface">
+              {{translationService.currentLang() === 'es' ? 'Información Personal' : 'Personal Information'}}
+            </h3>
+            <button class="text-primary hover:text-primary-fixed-dim transition-colors font-title-md flex items-center gap-2">
+              <span class="material-symbols-outlined text-[20px]">edit</span>
+              {{translationService.currentLang() === 'es' ? 'Editar' : 'Edit'}}
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+              <span class="block font-label-sm text-on-surface-variant uppercase mb-2">
+                {{translationService.currentLang() === 'es' ? 'Nombre Completo' : 'Full Name'}}
+              </span>
+              <span class="font-body-lg text-on-surface">{{user.firstName}} {{user.lastName}}</span>
+            </div>
+            <div>
+              <span class="block font-label-sm text-on-surface-variant uppercase mb-2">
+                {{translationService.currentLang() === 'es' ? 'Correo Electrónico' : 'Email Address'}}
+              </span>
+              <span class="font-body-lg text-on-surface">{{user.email}}</span>
+            </div>
+            <div>
+              <span class="block font-label-sm text-on-surface-variant uppercase mb-2">
+                {{translationService.currentLang() === 'es' ? 'Teléfono' : 'Phone Number'}}
+              </span>
+              <span class="font-body-lg text-on-surface">{{user.phone || 'No registrado'}}</span>
+            </div>
+            @if (user.documentNumber) {
+              <div>
+                <span class="block font-label-sm text-on-surface-variant uppercase mb-2">
+                  {{translationService.currentLang() === 'es' ? 'Documento de Identidad' : 'ID Document'}}
+                </span>
+                <span class="font-body-lg text-on-surface">{{user.documentNumber}}</span>
+              </div>
+            }
+          </div>
+        </section>
+
+        <!-- Shipping Addresses -->
+        @if (user.addresses && user.addresses.length > 0) {
+          <section class="glass-panel p-8 md:p-10 rounded-2xl">
+            <h3 class="font-headline-lg text-headline-lg-mobile text-on-surface mb-6">
+              {{translationService.currentLang() === 'es' ? 'Direcciones de Envío' : 'Shipping Addresses'}}
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              @for (addr of user.addresses; track addr.id) {
+                <div class="p-5 rounded-xl border border-outline-variant/30 relative flex flex-col justify-between">
+                  <div>
+                    <div class="flex justify-between items-start mb-2">
+                      <p class="font-title-md text-on-surface font-semibold">{{addr.street}}</p>
+                      @if (addr.isDefault) {
+                        <span class="bg-primary/10 text-primary text-label-sm font-label-sm px-2 py-0.5 rounded-full">
+                          {{translationService.currentLang() === 'es' ? 'Predeterminada' : 'Default'}}
+                        </span>
+                      }
+                    </div>
+                    <p class="font-body-md text-on-surface-variant">{{addr.city}}, {{addr.state || ''}}</p>
+                    <p class="font-body-md text-on-surface-variant/75">{{addr.country}} - {{addr.zipCode || ''}}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </section>
+        }
+
+
+      </div>
+    </div>
+  </main>
+} @else {
+  <div class="flex flex-col items-center justify-center py-40">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
+    <p class="text-on-surface-variant font-body-md">{{translationService.t('product.loading')}}</p>
+  </div>
+}

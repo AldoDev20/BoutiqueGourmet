@@ -1,0 +1,8 @@
+{
+  "/api": {
+    "target": "http://20.220.11.90:8080/boutique_gourmet",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}

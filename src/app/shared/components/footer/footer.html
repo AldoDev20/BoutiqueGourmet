@@ -1,0 +1,18 @@
+<footer class="relative w-full mt-20 bg-surface dark:bg-surface-container-lowest border-t border-outline-variant/20">
+  <div class="flex flex-col md:flex-row justify-between items-center gap-base py-12 px-margin-mobile md:px-margin-desktop max-w-max-width mx-auto">
+    <div class="flex flex-col gap-4">
+      <h3 class="font-display-lg text-headline-lg text-primary">BoutiqueGourmet</h3>
+      <p class="text-on-surface-variant font-body-md text-body-md">© 2026 BoutiqueGourmet. {{translationService.t('footer.tagline')}}</p>
+    </div>
+    <div class="flex flex-wrap justify-center gap-8">
+      <a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" routerLink="/our-story">{{translationService.t('nav.our_story')}}</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" routerLink="/catalog">{{translationService.t('nav.shop_all')}}</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" routerLink="/profile">{{translationService.t('nav.profile')}}</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md" routerLink="/checkout">{{translationService.t('nav.cart')}}</a>
+    </div>
+    <div class="flex gap-4">
+      <span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">public</span>
+      <span class="material-symbols-outlined text-on-surface-variant hover:text-primary cursor-pointer">share</span>
+    </div>
+  </div>
+</footer>

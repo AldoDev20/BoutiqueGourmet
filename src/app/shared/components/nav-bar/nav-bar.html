@@ -1,0 +1,53 @@
+<nav class="fixed top-0 w-full z-50 bg-surface/80 dark:bg-surface/80 backdrop-blur-xl border-b border-on-surface/5 shadow-sm">
+  <div class="flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 max-w-max-width mx-auto">
+    <h1 class="font-display-lg text-headline-lg-mobile md:text-headline-lg text-primary cursor-pointer" routerLink="/">BoutiqueGourmet</h1>
+    <div class="hidden md:flex gap-8 items-center">
+      <a class="text-primary font-bold font-title-md text-title-md cursor-pointer" (click)="showAllAndNavigate()">{{translationService.t('nav.shop_all')}}</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors duration-300 font-title-md text-title-md cursor-pointer" (click)="filterAndNavigate('Café')">{{translationService.t('nav.coffee')}}</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors duration-300 font-title-md text-title-md cursor-pointer" (click)="filterAndNavigate('Chocolate')">{{translationService.t('nav.chocolate')}}</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors duration-300 font-title-md text-title-md cursor-pointer" (click)="filterAndNavigate('Pisco')">{{translationService.t('nav.pisco')}}</a>
+      <a class="text-on-surface-variant hover:text-primary transition-colors duration-300 font-title-md text-title-md" routerLink="/our-story">{{translationService.t('nav.our_story')}}</a>
+    </div>
+    <div class="flex items-center gap-6">
+      <!-- Premium ES / EN Switcher -->
+      <div class="flex items-center gap-1 bg-surface-container rounded-full p-0.5 border border-outline-variant/30 text-[10px] font-bold text-on-surface-variant">
+        <button (click)="translationService.setLanguage('es')" 
+                [class.bg-primary]="translationService.currentLang() === 'es'"
+                [class.text-on-primary]="translationService.currentLang() === 'es'"
+                class="px-2 py-0.5 rounded-full transition-all">ES</button>
+        <button (click)="translationService.setLanguage('en')" 
+                [class.bg-primary]="translationService.currentLang() === 'en'"
+                [class.text-on-primary]="translationService.currentLang() === 'en'"
+                class="px-2 py-0.5 rounded-full transition-all">EN</button>
+      </div>
+
+      <div class="relative">
+        <span (click)="cartService.toggleCart()" class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">shopping_cart</span>
+        @if (cartService.itemCount() > 0) {
+          <span class="absolute -top-2 -right-2 bg-primary text-on-primary text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center pointer-events-none">{{cartService.itemCount()}}</span>
+        }
+      </div>
+      <span [routerLink]="customerService.currentCustomer() ? '/profile' : '/login'" class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">person</span>
+      <button (click)="toggleMobileMenu()" class="md:hidden flex items-center p-1 text-on-surface-variant hover:text-primary transition-colors">
+        <span class="material-symbols-outlined">{{ isMobileMenuOpen() ? 'close' : 'menu' }}</span>
+      </button>
+    </div>
+  </div>
+  
+  <!-- Mobile Drawer Menu Overlay -->
+  @if (isMobileMenuOpen()) {
+    <div class="fixed inset-0 top-[72px] h-[calc(100vh-72px)] w-full z-40 bg-background/95 backdrop-blur-md animate-in fade-in duration-300 md:hidden flex flex-col px-margin-mobile py-8 space-y-6 border-t border-on-surface/5">
+      <div class="flex flex-col space-y-4">
+        <a class="text-primary font-bold font-title-md text-xl cursor-pointer py-3 border-b border-outline-variant/15" (click)="showAllAndNavigate()">{{translationService.t('nav.shop_all')}}</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors font-title-md text-xl cursor-pointer py-3 border-b border-outline-variant/15" (click)="filterAndNavigate('Café')">{{translationService.t('nav.coffee')}}</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors font-title-md text-xl cursor-pointer py-3 border-b border-outline-variant/15" (click)="filterAndNavigate('Chocolate')">{{translationService.t('nav.chocolate')}}</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors font-title-md text-xl cursor-pointer py-3 border-b border-outline-variant/15" (click)="filterAndNavigate('Pisco')">{{translationService.t('nav.pisco')}}</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors font-title-md text-xl py-3 border-b border-outline-variant/15" routerLink="/our-story" (click)="closeMobileMenu()">{{translationService.t('nav.our_story')}}</a>
+        <a class="text-on-surface-variant hover:text-primary transition-colors font-title-md text-xl py-3 flex items-center gap-2" [routerLink]="customerService.currentCustomer() ? '/profile' : '/login'" (click)="closeMobileMenu()">
+          <span class="material-symbols-outlined">person</span>
+          {{customerService.currentCustomer() ? translationService.t('nav.profile') : (translationService.currentLang() === 'es' ? 'Iniciar Sesión' : 'Sign In')}}
+        </a>
+      </div>
+    </div>
+  }
+</nav>
